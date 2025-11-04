@@ -1,0 +1,107 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.8/dist/css/bootstrap.min.css" rel="stylesheet" integrity="sha384-sRIl4kxILFvY47J16cr9ZwB07vP4J8+LH7qKQnuqkuIAvNWLzeN8tE5YBujZqJLB" crossorigin="anonymous">
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.8/dist/js/bootstrap.bundle.min.js" integrity="sha384-FKyoEForCGlyvwx9Hj09JcYn3nv7wiPVlz7YYwJrWVcXK/BmnVDxM+D2scQbITxI" crossorigin="anonymous"></script>
+
+    <link href="/static/Style.css" rel="stylesheet">
+
+    <title>Reset password</title>
+</head>
+
+<body class="resetpasswd">
+    <img src="/static/Forget password webpage.jpg">
+    <div class="Formbox">
+        <h2 style="color: chocolate;">Reset Password</h2>
+        <div class="Email">
+            <label class="emaillabel">Enter Email</label>
+            <div class="emailtextbox">
+                <input  class="emailtext" type="text" placeholder="abc123@gmail.com">
+            </div>
+            <br>
+            <!-- Button trigger modal -->
+            <button type="button" class="btn btn-primary" id="getotp">
+            Get otp
+            </button>
+        </div>
+    </div>
+    <!-- Model -->
+     <div class="modal fade" id="exampleModal" tabindex="-1" aria-labelledby="exampleModalLabel" aria-hidden="true">
+        <div class="modal-dialog">
+            <div class="modal-content">
+            <div class="modal-header">
+                <h1 class="modal-title fs-5" id="exampleModalLabel">Otp sent to your email</h1>
+                <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+            </div>
+            <div class="modal-body">
+                <div class="enterotp">
+                    <input class="enteredotp" type="text">
+                </div>
+            </div>
+            <div class="modal-footer">
+                <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Close</button>
+                <button type="button" class="btn btn-primary" id="verifyotp">Verify</button>
+            </div>
+            </div>
+        </div>
+    </div>
+    <script>
+         const getotp = document.querySelector("#getotp");
+         getotp.addEventListener("click" , async ()=>{
+            const enteredemail = document.querySelector(".emailtext").value.trim();
+            if (!enteredemail){
+                alert("Please enter your email");
+                return;
+            }
+            else{
+                const send_email = await fetch ("/forget" , {
+                    method : 'POST' ,
+                    headers : {
+                            'Content-Type': 'application/json'
+                        },
+                    body : JSON.stringify({enteredemail})
+                })
+                const return_response = await send_email.json()
+
+                if (return_response.status != "ok"){
+                    alert (return_response.message)
+                    return;
+                }
+
+                const showmodel = new bootstrap.Modal(document.getElementById("exampleModal"));
+                showmodel.show();
+
+                const verifyotp = document.querySelector("#verifyotp");
+
+                verifyotp.addEventListener("click" , async ()=>{
+                    const enteredotp = document.querySelector(".enteredotp").value;
+                    if (!enteredotp){
+                    alert("Please enter otp");
+                    return;
+                }
+                else{
+                    let send = await fetch("/checkotp" , {
+                        method : 'POST' ,
+                        headers : {
+                            'Content-Type': 'application/json'
+                        } ,
+                        body : JSON.stringify({enteredotp})
+                    })
+
+                    const returned_status = await send.json()
+                    if (returned_status.status == "ok"){
+                        showmodel.hide();
+                        window.location.href = "/newpasswd";
+                    }
+                    else{
+                        alert(returned_status.message)
+                    }
+                }
+                });           
+                
+            }
+         })
+    </script>
+</body>

@@ -1,0 +1,254 @@
+html, body {
+    height: 100%;
+    margin: 0;
+}
+
+/* Login page */
+
+
+
+.loginpage{
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    align-items: center;
+    background-image: url(gradient-dark-blue-futuristic-digital-background.jpg);
+    background-size: cover;
+    background-repeat: no-repeat;
+}
+.Formbox{
+    min-width: fit-content;
+    width: 35vw;
+    min-height: fit-content;
+    height: 55%;
+    border-radius: 12px;
+    background-color: rgb(0, 255, 255 , 0.5);
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    flex-direction: column;
+}
+.namedesign{
+    height: 30px;
+    border-top-left-radius: 4px;
+    border-bottom-left-radius: 4px;
+    width: max-content;
+    background-color: bisque;
+}
+.naam{
+    display: flex;
+}
+.passdesign{
+    height: 30px;
+    border-top-left-radius: 4px;
+    border-bottom-left-radius: 4px;
+    width: max-content;
+    background-color: bisque;
+}
+.passwd{
+    display: flex;
+}
+
+/* Register */
+
+.registerpage{
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    background-image: url(Registerpage.jpg);
+    background-size: cover;
+    background-repeat: no-repeat;
+}
+.registerFormbox{
+    min-width: fit-content;
+    width: 35vw;
+    min-height: fit-content;
+    height: 70%;
+    border-radius: 12px;
+    background-color: rgb(0, 255, 255 , 0.5);
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    flex-direction: column;
+}
+
+.registerpage img{
+    opacity: 0.6;
+}
+
+/* Forget page */
+
+.resetpasswd{
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    
+}
+.resetpasswd img{
+    z-index: -1;
+    position: absolute;
+    display: block;
+    width: 100%;
+    height: 100%;
+    opacity: 0.5;
+}
+
+
+.emaillabel{
+    background-color: beige;
+    min-width: fit-content;
+    width: 8vw;
+    display: flex;
+    justify-content: center;
+    min-height: fit-content;
+    height: 5vh;
+    border-radius: 12px;
+    
+}
+
+/* Choose new password */
+
+.choose_passwd{
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    
+}
+
+.choose_passwd img{
+    z-index: -1;
+    position: absolute;
+    display: block;
+    width: 100%;
+    height: 100%;
+    opacity: 0.5;
+}
+
+/* Homepage */
+
+.homepage{
+    display: flex;
+    justify-content: flex-start;
+    align-items: flex-start;
+    min-height: 100vh;
+    flex-direction: column;
+}
+
+.welcome{
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    min-width: fit-content;
+    flex-direction: column;
+    width: 100%;
+    min-height: fit-content;
+    margin-top: 5vh;
+
+}
+body.homepage {
+    margin: 0;
+    padding: 0;
+    position: relative;      
+    min-height: 100vh;   
+    height: fit-content;    
+    overflow-x: hidden;      
+}
+
+.homepage img{
+     z-index: -1;
+    position: absolute;
+    display: block;
+    width: 100%;
+    height: 100%;
+    opacity: 0.5;
+    object-fit: cover;
+    width: 100%;
+    height: 100%;
+}
+
+.searchbox {
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    background-color: bisque;
+    min-width: fit-content;
+    width: 100%;
+    min-height: fit-content;
+    height:9vh;
+    margin-top: 11vh;
+    justify-content: space-evenly;
+}
+
+.carddiv{
+    min-height: fit-content;
+    min-width: fit-content;
+    width: 100%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    margin-top: 5vh;
+}
+
+/* .crop_type{
+    width: 100%;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+} */
+
+.submitbutton{
+    width: 100%;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+}
+
+.irrigation{
+    /* min-width: fit-content; */
+    width: 100%;
+    height: fit-content;
+    display: flex;
+    align-items: center;
+    justify-self: center;
+}
+.logout{
+    min-width: fit-content;
+    width: 100%;
+    display: flex;
+    justify-content: flex-end;
+    margin-top: 2vh;
+    margin-right: 8px;
+}
+
+#chart_btn{
+    min-width: fit-content;
+    width: 100%;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    
+}
+
+/* .chartlink{
+    height: 5vh;
+    min-width: fit-content;
+    width: 100%;
+    background-color: rgb(221, 166, 25);
+    display: flex;
+    justify-content: center;
+    align-items: center;
+} */
+
+
+/* graph */
+
+.chart-container {
+    margin: 30px 0;
+    padding: 20px;
+    background: #f5f5f5;
+    border-radius: 8px;
+}
+canvas {
+    background: white;
+    border-radius: 4px;
+}

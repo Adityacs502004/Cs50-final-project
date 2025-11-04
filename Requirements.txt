@@ -1,0 +1,11 @@
+Flask
+requests
+Flask-Session
+python-dotenv
+os
+flask_mail
+werkzeug.security
+random
+datetime
+From flask_session import Session
+wraps

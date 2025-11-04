@@ -1,0 +1,81 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.8/dist/css/bootstrap.min.css" rel="stylesheet" integrity="sha384-sRIl4kxILFvY47J16cr9ZwB07vP4J8+LH7qKQnuqkuIAvNWLzeN8tE5YBujZqJLB" crossorigin="anonymous">
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.8/dist/js/bootstrap.bundle.min.js" integrity="sha384-FKyoEForCGlyvwx9Hj09JcYn3nv7wiPVlz7YYwJrWVcXK/BmnVDxM+D2scQbITxI" crossorigin="anonymous"></script>
+
+    <link href="/static/Style.css" rel="stylesheet">
+
+    <title>Login</title>
+</head>
+
+<body class="loginpage">
+        <div class="Formbox">
+            <h2 style="color: chocolate;">Login</h2>
+            <div class="naam">
+                <div class="namedesign">
+                <label>Username</label>
+                </div>
+                <input type="text" id="usernaam">
+            </div>
+            <br>
+            <div class="passwd">
+                <div class="passdesign">
+                    <label>Password</label>
+                </div>
+                <input type="password" id="userpasswd">
+            </div>
+            <br>
+            <button type="button" class="btn btn-success">Login</button>
+            <br>
+            <p>Forget username or password (Click below!)</p>
+            <p><a href="/forget" class="link-danger link-offset-2 link-underline-opacity-25 link-underline-opacity-100-hover">Forget</a></p>
+
+        </div>
+        <br>
+
+        <button type="button" class="btn btn-success" id="registerbtn">Register</button>
+    <script>
+        
+        const button =document.querySelector('.btn-success');
+        const resetbtn = document.querySelector("#registerbtn");
+
+        button.addEventListener("click" , async ()=>{
+            const name = document.querySelector('#usernaam').value;
+            const passwd = document.querySelector('#userpasswd').value;
+            if (!name || !passwd){
+            alert("Please enter all the required field");
+            return;
+            }
+            else{
+                let page = await fetch("/login" , {
+            method : 'post',
+            headers : {
+                 'Content-Type': 'application/json'
+            },
+            body : JSON.stringify({name , passwd})
+        });
+
+        const response = await page.json();
+
+        if (response.status == 'ok'){
+            window.location.href = "/";
+        }
+        else{
+            alert(response.message);
+        }
+
+            }
+        });
+
+        resetbtn.addEventListener("click" , ()=>{
+            window.location.href = ("/register");
+        });
+
+
+        
+        
+    </script>
+</body>

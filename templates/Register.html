@@ -1,0 +1,148 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.8/dist/css/bootstrap.min.css" rel="stylesheet" integrity="sha384-sRIl4kxILFvY47J16cr9ZwB07vP4J8+LH7qKQnuqkuIAvNWLzeN8tE5YBujZqJLB" crossorigin="anonymous">
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.8/dist/js/bootstrap.bundle.min.js" integrity="sha384-FKyoEForCGlyvwx9Hj09JcYn3nv7wiPVlz7YYwJrWVcXK/BmnVDxM+D2scQbITxI" crossorigin="anonymous"></script>
+
+    <link href="/static/Style.css" rel="stylesheet">
+
+    <title>Register</title>
+</head>
+
+<body class="registerpage">
+        <div class="registerFormbox">
+            <h2 style="color: chocolate;">Register</h2>
+            <br>
+            <div class="naam">
+                <div class="namedesign">
+                <label> Enter Username </label>
+                </div>
+                <input type="text" id="usernaam">
+            </div>
+            <br>
+            <div class="mb-3">
+                <label for="exampleFormControlInput1" class="form-label">Email address</label>
+                <input type="email" class="form-control" id="exampleFormControlInput1" placeholder="name@example.com">
+            </div>
+            <br>
+            <div class="passwd">
+                <div class="passdesign">
+                    <label> Choose Password </label>
+                </div>
+                <input type="password" id="userpasswd1">
+            </div>
+            <br>
+            <div class="passwd">
+                <div class="passdesign">
+                    <label> Confirm Password </label>
+                </div>
+                <input type="password" id="userpasswd2">
+            </div>
+            <br>
+            <!-- Button trigger modal -->
+    <button type="button" class="btn btn-primary" id="getotp">
+    Get otp
+    </button>
+    <div class="otpmodel">
+        <!-- Modal -->
+        <div class="modal fade" id="exampleModal" tabindex="-1" aria-labelledby="exampleModalLabel" aria-hidden="true">
+        <div class="modal-dialog">
+            <div class="modal-content">
+            <div class="modal-header">
+                <h1 class="modal-title fs-5" id="exampleModalLabel">Enter Otp</h1>
+                <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+            </div>
+            <div class="modal-body">
+            <label for="basicOTP" class="form-label"> OTP  Sent To Your Email</label>
+            <div class="form-otp" data-coreui-toggle="otp" data-coreui-id="basicOTP" data-coreui-name="otp">
+            <input type = "text" class="typedotp">
+            </div>
+            </div>
+            <div class="modal-footer">
+                <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Close</button>
+                <button type="button" class="btn btn-primary" id="verifyotp">Verify</button>
+                        </div>
+                        </div>
+                    </div>
+            </div>
+    </div>
+                <br>
+            </div>
+        <script>
+            const submit = document.querySelector(".btn-primary");
+            submit.addEventListener("click" , async()=>{
+                const username = document.querySelector("#usernaam").value;
+                const password1 = document.querySelector("#userpasswd1").value;
+                const password2 = document.querySelector("#userpasswd2").value;
+                const useremail = document.querySelector("#exampleFormControlInput1").value;
+                const enterotp = document.querySelector(".otpmodel");
+
+                if (!username || !password1 || !password2 || !useremail){
+                    alert("Please provide all fields");
+                    return;
+                }
+                else if(password1 != password2){
+                    alert("Password didn't match")
+                    return;
+                }
+
+                enterotp.disable = true;
+
+
+                    let page = await fetch("/register" , {
+                        method : "POST",
+                        headers : {
+                            'Content-Type': 'application/json'
+                        },
+                        body : JSON.stringify({username , password1 , password2 , useremail })
+
+                    });
+                    const response = await page.json();
+                    if(response.status == "ok"){
+
+                    const showmodel = new bootstrap.Modal(document.getElementById("exampleModal"));
+
+                    showmodel.show()
+
+                    enterotp.disable = false;
+                    }
+                });
+                        
+                    const verifyotp = document.querySelector("#verifyotp");
+                    verifyotp.addEventListener("click" , async ()=>{
+                        const otpinput = document.querySelector(".typedotp").value.trim();
+                        if (!otpinput){
+                            alert("Please enter otp");
+                            return;
+                        }
+                        else{
+                            console.log("Captured OTP:", otpinput); 
+                            console.log("OTP length:", otpinput.length);  
+                            let sendtop = await fetch("/verifyotp" , {
+                                method : "POST" , 
+                                headers : {
+                                'Content-Type': 'application/json'
+                                },
+                                body : JSON.stringify({otpinput})
+                            });
+                            const returndata = await sendtop.json()
+
+                            if (returndata.status == "ok"){
+                                alert(returndata.message)
+                                window.location.href = "/login";
+                            }
+                            else{
+                                alert(returndata.message);
+                            }
+                        }
+                    });
+             
+                 
+        </script>
+
+</body>
+
+
+

@@ -1,0 +1,238 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.8/dist/css/bootstrap.min.css" rel="stylesheet" integrity="sha384-sRIl4kxILFvY47J16cr9ZwB07vP4J8+LH7qKQnuqkuIAvNWLzeN8tE5YBujZqJLB" crossorigin="anonymous">
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.8/dist/js/bootstrap.bundle.min.js" integrity="sha384-FKyoEForCGlyvwx9Hj09JcYn3nv7wiPVlz7YYwJrWVcXK/BmnVDxM+D2scQbITxI" crossorigin="anonymous"></script>
+
+    <link href="/static/Style.css" rel="stylesheet">
+
+    <title>Homepage</title>
+</head>
+<body class="homepage">
+    <img src="/static/homepage.jpg">
+    <div class="logout">
+        <button type="button" class="btn btn-danger" id="logoutbtn">Logout</button>
+    </div>
+    <div class="welcome">
+        <h2>Welcome ❤</h2>
+        <br>
+        <h3 style="text-decoration: underline;">Cs50 Final Project</h3>
+    </div>
+    
+    <div class="searchbox">
+        <input type="text" class="type_location" placeholder="Enter city or District" list = "suggestions">
+        <datalist id="suggestions"></datalist>
+        <div class="crop_type">
+            <label for="Dropdown" style="font-weight: bolder;">Select a crop:</label>
+            <select id="Dropdown" name="selectedOption">
+                <option value="">Select crop</option>
+                <option value="Wheat">Wheat</option>
+                <option value="Rice">Rice</option>
+                <option value="cotton">cotton</option>
+            </select>
+        </div>
+        <div class="last_irrigation">
+            <label for="irrigation_date" style="font-weight: bolder;">Select last irrigation date:</label>
+            <input type="date" id="irrigation_date">
+        </div>
+            
+
+    </div>
+    <br><br>
+    <div class="submitbutton">
+        <button type="button" class="btn btn-success" id="submit_btn">Submit</button>
+    </div>
+    <br>
+    <button type="button" class="btn btn-info" id="chart_btn">Open graph</button>
+    
+    
+
+    <div class="carddiv">
+            <div class="card" style="width: 18rem;">
+                <img src="/static/weather.jpg" class="card-img-top" alt="...">
+                <div class="card-body">
+                </div>
+            </div>
+    </div>
+
+    <div class="irrigation">
+
+    </div>
+
+    
+
+
+
+    <script>
+
+        const logout = document.querySelector("#logoutbtn");
+        const card = document.querySelector(".card");
+        const chart = document.querySelector("#chart_btn");
+        const about_irrigation = document.querySelector(".irrigation");
+        const card_body = document.querySelector(".card-body");
+        document.addEventListener("DOMContentLoaded" , ()=>{
+            card.style.display = "none";
+        });
+        const type_location = document.querySelector(".type_location");
+        const suggestion = document.querySelector("#suggestions");
+        let valid_locations = [];
+        let coordinates = [];
+
+        type_location.addEventListener("input" , async ()=>{
+            const word = type_location.value.trim();
+            if (word.length < 3)return;
+
+            const data = await fetch(`http://api.openweathermap.org/geo/1.0/direct?q=${word}&limit=5&appid=c587da737163c6693f71bbab933af021`)
+
+            const response = await data.json()
+
+            suggestion.innerHTML = "";
+            valid_locations = [];
+            coordinates = [];
+
+            response.forEach(element => {
+                const place_name = `${element.name}, ${element.state}`;
+                const option = document.createElement("option");
+                option.value = `${element.name}, ${element.state}`;
+                suggestion.appendChild(option);
+                valid_locations.push(place_name)
+                coordinates.push({lat: element.lat , lon : element.lon });
+            });
+            
+
+        });
+
+        type_location.addEventListener("change" , ()=>{
+                const entered = type_location.value.trim();
+                if (entered && !valid_locations.includes(entered)){
+                    alert("Please select a valid location");
+                    type_location.value = "";
+                }
+            });
+
+        const submit_btn = document.querySelector("#submit_btn");
+            submit_btn.addEventListener("click", async ()=>{
+                const entered = type_location.value.trim();
+                const crop = document.querySelector("#Dropdown").value;
+                const date_str = document.querySelector("#irrigation_date").value;
+                const today = new Date()
+
+
+                if (!crop){
+                    alert("Please select a crop");
+                    return;
+                }
+
+                const index = valid_locations.indexOf(entered);
+                if (index === -1){
+                    alert("Please select a valid location");
+                    return;
+                }
+
+                if (!date_str){
+                    alert("Please select last irrigation date")
+                    return;
+                }
+                const selected_date = new Date(date_str + 'T00:00:00');
+                today.setHours(0, 0, 0, 0);
+
+                let time_gap = Math.abs(today.getTime() - selected_date.getTime())
+                let day_gap = Math.floor(time_gap / 86400000)
+
+                if (selected_date > today){
+                    day_gap = 0;
+                }
+                
+
+                const {lat , lon} = coordinates[index];
+                const weather = await fetch(`https://api.openweathermap.org/data/2.5/weather?lat=${lat}&lon=${lon}&appid=c587da737163c6693f71bbab933af021`);
+
+                const returned_response = await weather.json();
+
+                console.log(returned_response);
+                const K_temp = returned_response.main.temp;
+                const temp = (K_temp - 273.15).toFixed(2);
+                const humidity = returned_response.main.humidity;
+                const condition = returned_response.weather[0].description;
+
+
+                card_body.innerHTML = `
+                    <h5 class="card-title">weather</h5>
+                    <p>Temp : ${temp}°C</p>
+                    <p>humidity : ${humidity}%</p>
+                    <p>condition : ${condition}</p>
+                `;
+
+                card.style.display = "block";
+
+                let send_data = await fetch("/" , {
+                    method : 'POST' , 
+                    headers : {
+                        'Content-Type': 'application/json'
+                    },
+                    body : JSON.stringify({temp , humidity, condition, crop , day_gap})
+                });
+                const response = await send_data.json();
+                if (response.status == "ok"){
+                    about_irrigation.innerHTML = `
+                        <h2>${response.response}</h2>
+                    `;
+                }
+                else{
+                    alert(response.message);
+                    return;
+                }
+            });
+
+            logout.addEventListener("click" , async ()=>{
+                const submit = await fetch("/logout" , {
+                    method : 'POST' , 
+                    headers: {
+                    "Content-Type": "application/json"  
+            }
+                });
+                if (submit.ok || submit.redirected){
+                    localStorage.clear();
+                    window.location.href = "/"
+                }
+            });
+
+            chart.addEventListener("click" , async ()=>{
+
+                const entered = type_location.value.trim();
+                if (!entered) {
+                    alert("Please enter/select a location first!");
+                    return;
+                }
+
+                const index = valid_locations.indexOf(entered);
+                if (index === -1) {
+                    alert("Please select a valid location from suggestions!");
+                    return;
+                }
+
+                const { lat, lon } = coordinates[index];
+                const send_data = await fetch("/graph" , {
+                    method : 'POST',
+                    headers : {
+                            'Content-Type': 'application/json'
+                    },
+                    body : JSON.stringify({lat , lon})
+                });
+
+                const returned = await send_data.json()
+                if (returned.status == "ok"){
+                    window.location.href = "/Show_graph"
+                }
+                else{
+                    alert("Error in showing graph")
+                    return;
+                }
+            })
+
+            
+
+    </script>
+</body>
